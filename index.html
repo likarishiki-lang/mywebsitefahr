@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busett Serepet</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Consolas, monospace;
+}
+
+body{
+    background:black;
+    overflow:hidden;
+    color:#00ff00;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.terminal{
+    padding:30px;
+    font-size:18px;
+    line-height:1.7;
+    text-shadow:0 0 8px #00ff00;
+}
+
+.cursor{
+    display:inline-block;
+    width:10px;
+    background:#00ff00;
+    animation:blink .8s infinite;
+}
+
+@keyframes blink{
+    50%{
+        opacity:0;
+    }
+}
+
+.glow{
+    color:#00ff00;
+    font-size:40px;
+    text-align:center;
+    margin-top:30px;
+    text-shadow:
+    0 0 10px #00ff00,
+    0 0 20px #00ff00,
+    0 0 40px #00ff00;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="glow">
+ACCESS GRANTED
+</div>
+
+<div class="terminal" id="terminal"></div>
+
+<script>
+const text = [
+"> Initializing system...",
+"> Connecting to secure server...",
+"> Authentication Success",
+"> Loading encrypted database...",
+"> Access Granted",
+"> Welcome, User",
+"> Status : ONLINE",
+"> System Ready..."
+];
+
+let i=0;
+let j=0;
+const terminal=document.getElementById("terminal");
+
+function type(){
+    if(i<text.length){
+        if(j<text[i].length){
+            terminal.innerHTML+=text[i].charAt(j);
+            j++;
+            setTimeout(type,40);
+        }else{
+            terminal.innerHTML+="<br>";
+            i++;
+            j=0;
+            setTimeout(type,300);
+        }
+    }else{
+        terminal.innerHTML+='<span class="cursor"></span>';
+    }
+}
+type();
+
+// MATRIX EFFECT
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%";
+const fontSize=16;
+const columns=canvas.width/fontSize;
+
+const drops=[];
+
+for(let x=0;x<columns;x++){
+    drops[x]=1;
+}
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#00ff00";
+    ctx.font=fontSize+"px monospace";
+
+    for(let i=0;i<drops.length;i++){
+        const text=letters.charAt(Math.floor(Math.random()*letters.length));
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975){
+            drops[i]=0;
+        }
+        drops[i]++;
+    }
+}
+
+setInterval(draw,35);
+
+window.onresize=()=>{
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+</script>
+
+</body>
+</html>
